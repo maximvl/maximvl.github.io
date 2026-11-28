@@ -35,8 +35,9 @@ equipment slot to see only the mods that can roll there.
 
 ### Features
 
-- Filter by slot (Gloves, Boots, Helmet, Body Armour, Amulet), by source (Searing Exarch / Eater of
-  Worlds), or free-text search (modifier names and tags such as `attack`, `speed`, `frenzy`).
+- Filter by slot (Gloves, Boots, Helmet, Body Armour, Amulet) and by source (Searing Exarch / Eater
+  of Worlds) with icon buttons; hover or focus shows the name and modifier count. Free-text search
+  matches modifier names and tags such as `attack`, `speed`, `frenzy`.
 - Tiers grouped per modifier, collapsed into one row per modifier and expanded on click; tier 1
   (best) stays at the top. **Expand all** / **Collapse all** is in the toolbar.
 - Collapsed rows preview the tier 1 value so you can scan without opening every modifier.
@@ -47,6 +48,7 @@ equipment slot to see only the mods that can roll there.
   to body armour, boots, gloves and helmet, those mods are reachable on amulets through
   [Ukatoa's Ducat](https://poedb.tw/us/Ukatoas_Ducat) (Deepwater crafting). One Eater mod,
   *increased Skill Effect Duration*, is amulet-only.
+- Slot and source icons are representative item art from PoEDB's asset CDN.
 - `/` focuses the search box, `Esc` clears it.
 
 ## Corrupted Implicits

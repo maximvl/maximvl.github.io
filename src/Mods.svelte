@@ -1,7 +1,7 @@
 <script lang="ts">
   import ModCard from './lib/ModCard.svelte';
   import { dataset } from './lib/data';
-  import { SLOT_LABELS, SOURCES } from './lib/labels';
+  import { SLOT_ICONS, SLOT_LABELS, SOURCE_ICONS, SOURCES } from './lib/labels';
   import type { ModGroup, SlotKey, SourceKey } from './lib/types';
 
   const groups: ModGroup[] = dataset.groups;
@@ -155,51 +155,77 @@
       {/if}
     </div>
 
-    <div class="row">
-      <div class="chips" role="group" aria-label="Equipment slot">
-        <button class="chip" class:active={slot === 'all'} onclick={() => (slot = 'all')}>
-          All slots
-        </button>
-        {#each slots as s (s)}
+    <div class="filter-row">
+      <div class="filter-group">
+        <span class="filter-label" id="slot-label">Slot</span>
+        <div class="icon-buttons" role="group" aria-labelledby="slot-label">
           <button
-            class="chip"
-            class:active={slot === s}
-            onclick={() => (slot = s)}
-            title={s === 'amulet'
-              ? "Amulets get eldritch implicits from Ukatoa's Ducat (Deepwater crafting), not from Embers or Ichors"
-              : undefined}
+            class="icon-button"
+            class:active={slot === 'all'}
+            onclick={() => (slot = 'all')}
+            aria-label="All equipment slots"
+            aria-pressed={slot === 'all'}
+            data-tooltip={`All slots · ${groups.length}`}
           >
-            {SLOT_LABELS[s]}
-            <span class="count">{slotCounts[s]}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" />
+            </svg>
           </button>
-        {/each}
+          {#each slots as s (s)}
+            <button
+              class="icon-button"
+              class:active={slot === s}
+              onclick={() => (slot = s)}
+              aria-label={`${SLOT_LABELS[s]}: ${slotCounts[s]} modifiers`}
+              aria-pressed={slot === s}
+              data-tooltip={`${SLOT_LABELS[s]} · ${slotCounts[s]}`}
+            >
+              <img src={SLOT_ICONS[s]} alt="" width="27" height="27" loading="lazy" />
+            </button>
+          {/each}
+        </div>
       </div>
 
-      <span class="divider" aria-hidden="true"></span>
+      <span class="filter-divider" aria-hidden="true"></span>
 
-      <div class="chips" role="group" aria-label="Eldritch source">
-        <button class="chip" class:active={source === 'all'} onclick={() => (source = 'all')}>
-          Both sources
-          <span class="count">{sourceCounts.all}</span>
-        </button>
-        <button
-          class="chip accent"
-          class:active={source === 'exarch'}
-          data-source="exarch"
-          onclick={() => (source = 'exarch')}
-        >
-          Searing Exarch
-          <span class="count">{sourceCounts.exarch}</span>
-        </button>
-        <button
-          class="chip accent"
-          class:active={source === 'eater'}
-          data-source="eater"
-          onclick={() => (source = 'eater')}
-        >
-          Eater of Worlds
-          <span class="count">{sourceCounts.eater}</span>
-        </button>
+      <div class="filter-group">
+        <span class="filter-label" id="source-label">Source</span>
+        <div class="icon-buttons" role="group" aria-labelledby="source-label">
+          <button
+            class="icon-button"
+            class:active={source === 'all'}
+            onclick={() => (source = 'all')}
+            aria-label="Both Eldritch sources"
+            aria-pressed={source === 'all'}
+            data-tooltip={`Both sources · ${sourceCounts.all}`}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" />
+            </svg>
+          </button>
+          <button
+            class="icon-button source"
+            class:active={source === 'exarch'}
+            data-source="exarch"
+            onclick={() => (source = 'exarch')}
+            aria-label={`${SOURCES.exarch.label}: ${sourceCounts.exarch} modifiers`}
+            aria-pressed={source === 'exarch'}
+            data-tooltip={`${SOURCES.exarch.label} · ${sourceCounts.exarch}`}
+          >
+            <img src={SOURCE_ICONS.exarch} alt="" width="27" height="27" loading="lazy" />
+          </button>
+          <button
+            class="icon-button source"
+            class:active={source === 'eater'}
+            data-source="eater"
+            onclick={() => (source = 'eater')}
+            aria-label={`${SOURCES.eater.label}: ${sourceCounts.eater} modifiers`}
+            aria-pressed={source === 'eater'}
+            data-tooltip={`${SOURCES.eater.label} · ${sourceCounts.eater}`}
+          >
+            <img src={SOURCE_ICONS.eater} alt="" width="27" height="27" loading="lazy" />
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -240,7 +266,8 @@
       <a href="https://poedb.tw/us/Ukatoas_Ducat" target="_blank" rel="noreferrer">Ukatoa's Ducat</a>,
       the Deepwater currency that grants an eldritch implicit to a non-unique amulet — Embers and
       Ichors themselves only work on body armour, boots, gloves and helmet. Data scraped from
-      <a href={dataset.source} target="_blank" rel="noreferrer">poedb</a>.
+      <a href={dataset.source} target="_blank" rel="noreferrer">poedb</a>; item and source icons
+      from the PoEDB asset CDN.
     </p>
   </footer>
 </div>
@@ -394,7 +421,6 @@
   }
 
   .segmented button,
-  .chip,
   .ghost,
   .reset,
   .empty button {
@@ -414,8 +440,7 @@
     border-left: 1px solid var(--border);
   }
 
-  .segmented button:hover,
-  .chip:hover {
+  .segmented button:hover {
     color: var(--text-bright);
     background: color-mix(in srgb, var(--text-bright) 6%, transparent);
   }
@@ -431,66 +456,152 @@
     padding: 0.3rem 0.55rem;
   }
 
-  .count {
-    color: var(--muted);
-    font-size: 0.72rem;
-    font-variant-numeric: tabular-nums;
-    margin-left: 0.25rem;
-  }
-
-  .chips {
+  .filter-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    align-items: flex-start;
+    gap: 0.7rem;
   }
 
-  .chip {
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface);
-    padding: 0.3rem 0.7rem;
+  .filter-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    min-width: 0;
   }
 
-  .chip.active {
-    color: #14181d;
-    background: var(--gold);
-    border-color: var(--gold);
+  .filter-label {
+    flex: none;
+    padding-top: 0.48rem;
+    font-size: 0.68rem;
     font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
-  .chip.active .count {
-    color: color-mix(in srgb, #14181d 65%, transparent);
+  .icon-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
   }
 
-  .chip.accent[data-source='exarch'] {
-    --chip-accent: var(--exarch);
-  }
-
-  .chip.accent[data-source='eater'] {
-    --chip-accent: var(--eater);
-  }
-
-  .chip.accent {
-    border-color: color-mix(in srgb, var(--chip-accent) 45%, var(--border));
-  }
-
-  .chip.accent:hover {
-    color: var(--chip-accent);
-  }
-
-  .chip.accent.active {
-    color: #14181d;
-    background: var(--chip-accent);
-    border-color: var(--chip-accent);
-    font-weight: 600;
-  }
-
-  .divider {
+  .filter-divider {
+    flex: none;
     width: 1px;
-    align-self: stretch;
-    min-height: 1.5rem;
-    margin: 0 0.15rem;
+    height: 1.55rem;
+    margin: 0.3rem 0.2rem 0;
     background: var(--border);
+  }
+
+  .icon-button {
+    --icon-accent: var(--gold);
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.15rem;
+    height: 2.15rem;
+    padding: 0.23rem;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      background 0.15s,
+      transform 0.15s;
+  }
+
+  .icon-button:hover {
+    color: var(--text-bright);
+    border-color: color-mix(in srgb, var(--icon-accent) 45%, var(--border));
+    background: color-mix(in srgb, var(--icon-accent) 7%, var(--surface));
+    transform: translateY(-1px);
+  }
+
+  .icon-button.active {
+    color: var(--icon-accent);
+    border-color: var(--icon-accent);
+    background: color-mix(in srgb, var(--icon-accent) 16%, var(--surface));
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--icon-accent) 35%, transparent),
+      0 0 14px color-mix(in srgb, var(--icon-accent) 12%, transparent);
+  }
+
+  .icon-button.source[data-source='exarch'] {
+    --icon-accent: var(--exarch);
+  }
+
+  .icon-button.source[data-source='eater'] {
+    --icon-accent: var(--eater);
+  }
+
+  .icon-button img {
+    display: block;
+    width: 1.65rem;
+    height: 1.65rem;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .icon-button svg {
+    width: 1rem;
+    height: 1rem;
+    fill: currentColor;
+  }
+
+  .icon-button::after {
+    position: absolute;
+    top: calc(100% + 0.45rem);
+    left: 50%;
+    z-index: 20;
+    padding: 0.22rem 0.42rem;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: #0b0e12;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.4);
+    color: var(--text-bright);
+    content: attr(data-tooltip);
+    font-size: 0.68rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -0.15rem);
+    transition:
+      opacity 0.12s,
+      transform 0.12s;
+  }
+
+  .icon-button:hover::after,
+  .icon-button:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .icon-button:first-child::after {
+    left: 0;
+    transform: translate(0, -0.15rem);
+  }
+
+  .icon-button:first-child:hover::after,
+  .icon-button:first-child:focus-visible::after {
+    transform: translate(0, 0);
+  }
+
+  .icon-button:nth-last-child(-n + 2)::after {
+    right: 0;
+    left: auto;
+    transform: translate(0, -0.15rem);
+  }
+
+  .icon-button:nth-last-child(-n + 2):hover::after,
+  .icon-button:nth-last-child(-n + 2):focus-visible::after {
+    transform: translate(0, 0);
   }
 
   .sort {
@@ -609,12 +720,6 @@
     background: var(--surface);
   }
 
-  @media (max-width: 1100px) {
-    .divider {
-      display: none;
-    }
-  }
-
   @media (max-width: 640px) {
     .toolbar {
       position: static;
@@ -626,6 +731,34 @@
 
     .segmented button {
       flex: 1;
+    }
+
+    .filter-row {
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .filter-divider {
+      display: none;
+    }
+
+    .filter-label {
+      padding-top: 0.4rem;
+    }
+
+    .icon-buttons {
+      gap: 0.2rem;
+    }
+
+    .icon-button {
+      width: 1.95rem;
+      height: 1.95rem;
+      padding: 0.2rem;
+    }
+
+    .icon-button img {
+      width: 1.5rem;
+      height: 1.5rem;
     }
   }
 </style>

@@ -13,6 +13,21 @@ export const SLOT_LABELS: Record<SlotKey, string> = {
   amulet: 'Amulet'
 };
 
+const itemIcon = (path: string): string => `https://cdn.poedb.tw/image/Art/2DItems/${path}`;
+
+export const SLOT_ICONS: Record<SlotKey, string> = {
+  gloves: itemIcon('Armours/Gloves/GlovesStr1.webp'),
+  boots: itemIcon('Armours/Boots/BootsStr1.webp'),
+  helmet: itemIcon('Armours/Helmets/HelmetStr1.webp'),
+  body_armour: itemIcon('Armours/BodyArmours/BodyStr1A.webp'),
+  amulet: itemIcon('Amulets/Amulet1.webp')
+};
+
+export const SOURCE_ICONS: Record<SourceKey, string> = {
+  exarch: itemIcon('Currency/CleansingFireOrbRank4.webp'),
+  eater: itemIcon('Currency/TangleOrbRank4.webp')
+};
+
 export interface Variant {
   id: VariantKey;
   label: string;
