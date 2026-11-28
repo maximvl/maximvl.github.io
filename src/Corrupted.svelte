@@ -107,9 +107,11 @@
 
 <div class="page">
   <nav class="topnav">
-    <a href="../">← All projects</a>
+    <a href="../../">← Path of Exile</a>
     <span>·</span>
-    <a href="../mods/">Eldritch implicits</a>
+    <a href="../../../">All projects</a>
+    <span>·</span>
+    <a href="../eldritch/">Eldritch implicits</a>
   </nav>
 
   <header class="masthead">

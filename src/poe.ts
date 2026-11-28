@@ -1,8 +1,8 @@
 import { mount } from 'svelte';
 import './app.css';
-import Mods from './Mods.svelte';
+import Poe from './Poe.svelte';
 
-const app = mount(Mods, {
+const app = mount(Poe, {
   target: document.getElementById('app')!
 });
 

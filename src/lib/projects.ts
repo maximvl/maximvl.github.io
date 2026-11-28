@@ -49,17 +49,10 @@ export const projects: Project[] = [
     external: true
   },
   {
-    name: 'PoE Eldritch Mods',
-    href: 'mods/',
-    location: '/mods/',
-    mark: 'EM',
-    accent: '#e2683f'
-  },
-  {
-    name: 'PoE Corrupted Mods',
-    href: 'corrupted/',
-    location: '/corrupted/',
-    mark: 'CM',
-    accent: '#c77be5'
+    name: 'Path of Exile',
+    href: 'poe/',
+    location: '/poe/',
+    mark: 'PO',
+    accent: '#c8a24a'
   }
 ];

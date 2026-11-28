@@ -11,8 +11,12 @@ export default defineConfig({
     rollupOptions: {
       input: {
         home: resolve(import.meta.dirname, 'index.html'),
-        mods: resolve(import.meta.dirname, 'mods/index.html'),
-        corrupted: resolve(import.meta.dirname, 'corrupted/index.html')
+        poe: resolve(import.meta.dirname, 'poe/index.html'),
+        poeMods: resolve(import.meta.dirname, 'poe/mods/index.html'),
+        eldritch: resolve(import.meta.dirname, 'poe/mods/eldritch/index.html'),
+        corrupted: resolve(import.meta.dirname, 'poe/mods/corrupted/index.html'),
+        legacyMods: resolve(import.meta.dirname, 'mods/index.html'),
+        legacyCorrupted: resolve(import.meta.dirname, 'corrupted/index.html')
       }
     }
   }

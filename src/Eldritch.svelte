@@ -1,6 +1,6 @@
 <script lang="ts">
   import ModCard from './lib/ModCard.svelte';
-  import { dataset } from './lib/data';
+  import { dataset } from './lib/eldritch-data';
   import { SLOT_ICONS, SLOT_LABELS, SOURCE_ICONS, SOURCES } from './lib/labels';
   import type { ModGroup, SlotKey, SourceKey } from './lib/types';
 
@@ -90,7 +90,9 @@
 
 <div class="page">
   <nav class="topnav">
-    <a href="../">← All projects</a>
+    <a href="../../">← Path of Exile</a>
+    <span>·</span>
+    <a href="../../../">All projects</a>
     <span>·</span>
     <a href="../corrupted/">Corrupted implicits</a>
   </nav>

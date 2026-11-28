@@ -6,15 +6,18 @@ Personal project index for mapcar, built with Svelte 5, TypeScript, Vite and Tai
 
 ## Site
 
-- `/` — the project index: links to Loto, Turnir, Whenis, the EventLab team site and the PoE tools
-  on this site.
-- `/mods/` — the Eldritch implicit modifier browser described below.
-- `/corrupted/` — the corrupted implicit modifier browser described below.
+- `/` — the project index: links to Loto, Turnir, Whenis, the EventLab team site and the PoE hub.
+- `/poe/` — the Path of Exile hub, currently listing the modifier databases.
+- `/poe/mods/eldritch/` — the Eldritch implicit modifier browser described below.
+- `/poe/mods/corrupted/` — the corrupted implicit modifier browser described below.
 
-The pages are separate static HTML entries built by Vite (`index.html`, `mods/index.html` and
-`corrupted/index.html`), so each has a real URL and no client-side router is needed. The project
-list lives in [`src/lib/projects.ts`](src/lib/projects.ts); add an entry there to show another
-project on the home page.
+The old `/mods/` and `/corrupted/` URLs are static redirects to their new locations, and
+`/poe/mods/` redirects to the Modifiers section of the PoE hub.
+
+The pages are separate static HTML entries built by Vite (`index.html`, `poe/index.html`, the
+`poe/mods/*/index.html` pages and the redirects), so each has a real URL and no client-side router
+is needed. The project list lives in [`src/lib/projects.ts`](src/lib/projects.ts); the PoE hub's
+modifier cards live in [`src/Poe.svelte`](src/Poe.svelte).
 
 ## Styling
 
@@ -84,16 +87,16 @@ pnpm build
 pnpm preview
 ```
 
-The dev server serves the home page at `/`, the Eldritch browser at `/mods/`, and the corrupted
-browser at `/corrupted/`.
+The dev server serves the home page at `/`, the PoE hub at `/poe/`, the Eldritch browser at
+`/poe/mods/eldritch/`, and the corrupted browser at `/poe/mods/corrupted/`.
 
 ## Deployment
 
 Pushes to `master` are built and published to GitHub Pages by
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): the workflow installs with pnpm,
 runs `pnpm check` and `pnpm build`, then uploads `dist` through `actions/deploy-pages`. This is a
-user page (`maximvl.github.io`), so Vite's default `/` base is correct and `dist/mods/index.html`
-and `dist/corrupted/index.html` are reachable at `/mods/` and `/corrupted/`.
+user page (`maximvl.github.io`), so Vite's default `/` base is correct and the nested `dist/poe/`
+pages are reachable under `/poe/`.
 
 The same repository also deploys to Cloudflare Pages. `wrangler.jsonc` is a Pages configuration
 file (`name`, `pages_build_output_dir`, `compatibility_date`), so Pages serves `./dist`, not the
@@ -127,29 +130,35 @@ when poedb updates for a new patch.
 ## Structure
 
 ```
-index.html                       project index entry page
-mods/index.html                  Eldritch browser entry page
-corrupted/index.html             corrupted browser entry page
-src/App.svelte                   project index (Tailwind utility classes)
-src/app.css                      shared theme, Tailwind theme tokens and keyframes
-src/Mods.svelte                  Eldritch filters, search and card grid
-src/Corrupted.svelte             corrupted filters, search and card grid
-src/main.ts                      mounts the project index
-src/mods.ts                      mounts the Eldritch browser
-src/corrupted.ts                 mounts the corrupted browser
-src/lib/projects.ts              project index links
-src/lib/ModCard.svelte           one Eldritch modifier group with its tier table
-src/lib/CorruptedCard.svelte     one corrupted modifier with its item-level variants
-src/lib/labels.ts                shared value-formatting helpers
-src/lib/item-classes.ts          item classes and category metadata
-src/lib/types.ts                 dataset interfaces (SourceKey, SlotKey, TierEntry…)
-src/lib/data.ts                  typed import of the Eldritch JSON
-src/lib/corrupted-data.ts        typed import of the corrupted JSON
-src/lib/data/eldritch.json       generated Eldritch dataset
-src/lib/data/corrupted.json      generated corrupted dataset
-scripts/build-data.ts            Eldritch scraper + grouping logic
-scripts/build-corrupted-data.ts  corrupted scraper + grouping logic
-tsconfig.json                    project references (app + node)
-tsconfig.app.json                app/component config
-tsconfig.node.json               config files + scraper config
+index.html                            project index entry page
+poe/index.html                        Path of Exile hub entry page
+poe/mods/index.html                   redirect to the PoE hub's Modifiers section
+poe/mods/eldritch/index.html          Eldritch browser entry page
+poe/mods/corrupted/index.html         corrupted browser entry page
+mods/index.html                       redirect from the old Eldritch URL
+corrupted/index.html                  redirect from the old corrupted URL
+src/App.svelte                        project index (Tailwind utility classes)
+src/app.css                           shared theme, Tailwind theme tokens and keyframes
+src/Poe.svelte                        PoE hub and modifier group cards
+src/Eldritch.svelte                   Eldritch filters, search and card grid
+src/Corrupted.svelte                  corrupted filters, search and card grid
+src/main.ts                           mounts the project index
+src/poe.ts                            mounts the PoE hub
+src/eldritch.ts                       mounts the Eldritch browser
+src/corrupted.ts                      mounts the corrupted browser
+src/lib/projects.ts                   project index links
+src/lib/ModCard.svelte                one Eldritch modifier group with its tier table
+src/lib/CorruptedCard.svelte          one corrupted modifier with its item-level variants
+src/lib/labels.ts                     shared labels, icons and value-formatting helpers
+src/lib/item-classes.ts               item classes and category metadata
+src/lib/types.ts                      dataset interfaces (SourceKey, SlotKey, TierEntry…)
+src/lib/eldritch-data.ts              typed import of the Eldritch JSON
+src/lib/corrupted-data.ts             typed import of the corrupted JSON
+src/lib/data/eldritch.json            generated Eldritch dataset
+src/lib/data/corrupted.json           generated corrupted dataset
+scripts/build-data.ts                 Eldritch scraper + grouping logic
+scripts/build-corrupted-data.ts       corrupted scraper + grouping logic
+tsconfig.json                         project references (app + node)
+tsconfig.app.json                     app/component config
+tsconfig.node.json                    config files + scraper config
 ```
