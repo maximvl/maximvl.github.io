@@ -99,6 +99,11 @@
                   {project.name}
                 </span>
                 <span
+                  class="mt-1 block max-w-lg text-[0.8rem] leading-snug text-pretty text-muted transition-transform duration-300 group-hover:translate-x-1 sm:text-[0.84rem]"
+                >
+                  {project.description}
+                </span>
+                <span
                   class="mt-1.5 block truncate font-mono text-[0.65rem] text-muted sm:hidden"
                 >
                   {project.location}
