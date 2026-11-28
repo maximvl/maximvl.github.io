@@ -61,8 +61,8 @@ gloves, bows and wands) keep their own weights and item levels.
 
 ### Features
 
-- Search modifier text, item classes and categories, or filter by category chips and an exact item
-  class dropdown.
+- Search modifier text, item classes and categories, or filter with one icon button per item class.
+  Hovering or focusing a button shows the class name and its modifier count.
 - Sort by name or highest item level.
 - Expand a modifier to see every item-level variant; **Values** / **Full text** switches the
   compact numeric view.
@@ -70,6 +70,7 @@ gloves, bows and wands) keep their own weights and item levels.
   formal in-game tier.
 - A synthetic all-class block of map outcomes and passive-tree notables is excluded because those
   rows are not item corruption implicits.
+- Item-class icons are representative white base item art from PoEDB's asset CDN.
 
 ## Development
 

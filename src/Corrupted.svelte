@@ -1,39 +1,26 @@
 <script lang="ts">
   import CorruptedCard from './lib/CorruptedCard.svelte';
   import { corruptedDataset as dataset } from './lib/corrupted-data';
-  import {
-    CATEGORIES,
-    ITEM_CLASS_BY_KEY,
-    ITEM_CLASS_ORDER,
-    type CategoryKey
-  } from './lib/item-classes';
+  import { CATEGORIES, ITEM_CLASS_BY_KEY, ITEM_CLASS_ORDER } from './lib/item-classes';
   import type { CorruptedModGroup } from './lib/types';
 
   const groups: CorruptedModGroup[] = dataset.groups;
-  const availableCategories = CATEGORIES.filter((category) =>
-    dataset.categories.includes(category.key)
-  );
   const itemClasses = [...dataset.classes].sort(
     (a, b) => (ITEM_CLASS_ORDER[a] ?? 999) - (ITEM_CLASS_ORDER[b] ?? 999)
   );
+  const classGroups = CATEGORIES.map((category) => ({
+    ...category,
+    classes: itemClasses.filter((key) => ITEM_CLASS_BY_KEY[key]?.category === category.key)
+  })).filter((group) => group.classes.length > 0);
   const minLevel = Math.min(...groups.flatMap((group) => group.levelRange));
   const maxLevel = Math.max(...groups.flatMap((group) => group.levelRange));
 
-  let category = $state<CategoryKey | 'all'>('all');
   let itemClass = $state('');
   let query = $state('');
   let sort = $state<'name' | 'level'>('name');
   let dense = $state(true);
   let searchEl = $state<HTMLInputElement | null>(null);
   let openKeys = $state<Set<string>>(new Set());
-
-  const categoryCounts = $derived.by(() => {
-    const counts = { all: groups.length } as Record<CategoryKey | 'all', number>;
-    for (const item of availableCategories) {
-      counts[item.key] = groups.filter((group) => group.categories.includes(item.key)).length;
-    }
-    return counts;
-  });
 
   const classCounts = $derived.by(() => {
     const counts = new Map<string, number>();
@@ -47,7 +34,6 @@
 
   const filtered = $derived.by(() => {
     const list = groups.filter((group) => {
-      if (category !== 'all' && !group.categories.includes(category)) return false;
       if (itemClass && !group.classes.includes(itemClass)) return false;
       if (needle) {
         const categoryLabels = group.categories.map(
@@ -80,7 +66,7 @@
   const filteredTiers = $derived(
     filtered.reduce((total, group) => total + group.tierCount, 0)
   );
-  const hasFilters = $derived(category !== 'all' || itemClass !== '' || needle !== '');
+  const hasFilters = $derived(itemClass !== '' || needle !== '');
   const allOpen = $derived(filtered.length > 0 && filtered.every((group) => openKeys.has(group.key)));
   const selectedClassLabel = $derived(
     itemClass ? (ITEM_CLASS_BY_KEY[itemClass]?.label ?? itemClass) : ''
@@ -97,18 +83,11 @@
     openKeys = allOpen ? new Set() : new Set(filtered.map((group) => group.key));
   }
 
-  function chooseCategory(next: CategoryKey | 'all') {
-    category = next;
-    itemClass = '';
-  }
-
-  function onClassChange(event: Event) {
-    itemClass = (event.currentTarget as HTMLSelectElement).value;
-    category = itemClass ? ITEM_CLASS_BY_KEY[itemClass].category : 'all';
+  function selectClass(key: string) {
+    itemClass = itemClass === key ? '' : key;
   }
 
   function reset() {
-    category = 'all';
     itemClass = '';
     query = '';
   }
@@ -193,41 +172,46 @@
       {/if}
     </div>
 
-    <div class="row">
-      <div class="chips" role="group" aria-label="Item category">
-        <button class="chip" class:active={category === 'all'} onclick={() => chooseCategory('all')}>
-          All items
-          <span class="count">{categoryCounts.all}</span>
+    <div class="class-row">
+      <span class="class-label" id="item-class-label">Item class</span>
+      <div class="class-buttons" role="group" aria-labelledby="item-class-label">
+        <button
+          class="class-button all"
+          class:active={itemClass === ''}
+          onclick={() => (itemClass = '')}
+          aria-label="All item classes"
+          aria-pressed={itemClass === ''}
+          data-tooltip={`All item classes · ${groups.length}`}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" />
+          </svg>
         </button>
-        {#each availableCategories as item (item.key)}
-          <button
-            class="chip"
-            class:active={category === item.key}
-            onclick={() => chooseCategory(item.key)}
-          >
-            {item.label}
-            <span class="count">{categoryCounts[item.key]}</span>
-          </button>
+
+        {#each classGroups as group, groupIndex (group.key)}
+          {#if groupIndex > 0}
+            <span class="class-separator" aria-hidden="true"></span>
+          {/if}
+          {#each group.classes as key (key)}
+            {@const info = ITEM_CLASS_BY_KEY[key]}
+            {@const count = classCounts.get(key) ?? 0}
+            <button
+              class="class-button"
+              class:active={itemClass === key}
+              onclick={() => selectClass(key)}
+              aria-label="{info.label}: {count} modifiers"
+              aria-pressed={itemClass === key}
+              data-tooltip="{info.label} · {count}"
+            >
+              {#if info.icon}
+                <img src={info.icon} alt="" width="28" height="28" loading="lazy" />
+              {:else}
+                <span>{info.label}</span>
+              {/if}
+            </button>
+          {/each}
         {/each}
       </div>
-
-      <span class="divider" aria-hidden="true"></span>
-
-      <label class="class-filter">
-        Item class
-        <select value={itemClass} onchange={onClassChange}>
-          <option value="">All item classes</option>
-          {#each availableCategories as item (item.key)}
-            <optgroup label={item.label}>
-              {#each itemClasses.filter((key) => ITEM_CLASS_BY_KEY[key]?.category === item.key) as key (key)}
-                <option value={key}>
-                  {ITEM_CLASS_BY_KEY[key]?.label ?? key} ({classCounts.get(key) ?? 0})
-                </option>
-              {/each}
-            </optgroup>
-          {/each}
-        </select>
-      </label>
     </div>
   </div>
 
@@ -236,8 +220,6 @@
       Showing <strong>{filtered.length}</strong> modifier{filtered.length === 1 ? '' : 's'}
       {#if itemClass}
         on <strong>{selectedClassLabel}</strong>
-      {:else if category !== 'all'}
-        for <strong>{CATEGORIES.find((item) => item.key === category)?.label}</strong>
       {/if}
       <span class="tiers">· {filteredTiers} variant{filteredTiers === 1 ? '' : 's'} total</span>
     </p>
@@ -270,7 +252,8 @@
       <code>0</code> means that variant cannot roll for the selected class. PoEDB's synthetic
       all-class block of map outcomes and passive-tree notables is excluded because it is not part
       of the item corruption pool. Data scraped from
-      <a href={dataset.source} target="_blank" rel="noreferrer">poedb</a>.
+      <a href={dataset.source} target="_blank" rel="noreferrer">poedb</a>; item icons from the
+      PoEDB asset CDN.
     </p>
   </footer>
 </div>
@@ -414,7 +397,6 @@
   }
 
   .segmented button,
-  .chip,
   .ghost,
   .reset,
   .empty button {
@@ -434,8 +416,7 @@
     border-left: 1px solid var(--border);
   }
 
-  .segmented button:hover,
-  .chip:hover {
+  .segmented button:hover {
     color: var(--text-bright);
     background: color-mix(in srgb, var(--text-bright) 6%, transparent);
   }
@@ -451,47 +432,7 @@
     padding: 0.3rem 0.55rem;
   }
 
-  .count {
-    color: var(--muted);
-    font-size: 0.72rem;
-    font-variant-numeric: tabular-nums;
-    margin-left: 0.25rem;
-  }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-
-  .chip {
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface);
-    padding: 0.3rem 0.7rem;
-  }
-
-  .chip.active {
-    color: #14181d;
-    background: var(--gold);
-    border-color: var(--gold);
-    font-weight: 600;
-  }
-
-  .chip.active .count {
-    color: color-mix(in srgb, #14181d 65%, transparent);
-  }
-
-  .divider {
-    width: 1px;
-    align-self: stretch;
-    min-height: 1.5rem;
-    margin: 0 0.15rem;
-    background: var(--border);
-  }
-
-  .sort,
-  .class-filter {
+  .sort {
     display: flex;
     align-items: center;
     gap: 0.4rem;
@@ -499,8 +440,7 @@
     color: var(--muted);
   }
 
-  .sort select,
-  .class-filter select {
+  .sort select {
     font: inherit;
     font-size: 0.8rem;
     color: var(--text-bright);
@@ -510,12 +450,135 @@
     padding: 0.28rem 0.4rem;
   }
 
-  .class-filter {
-    margin-left: auto;
+  .class-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
   }
 
-  .class-filter select {
-    max-width: min(19rem, 52vw);
+  .class-label {
+    flex: none;
+    padding-top: 0.48rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .class-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .class-separator {
+    flex: none;
+    width: 1px;
+    height: 1.55rem;
+    margin: 0 0.2rem;
+    background: var(--border);
+  }
+
+  .class-button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.15rem;
+    height: 2.15rem;
+    padding: 0.23rem;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      background 0.15s,
+      transform 0.15s;
+  }
+
+  .class-button:hover {
+    color: var(--text-bright);
+    border-color: color-mix(in srgb, var(--gold) 45%, var(--border));
+    background: color-mix(in srgb, var(--gold) 7%, var(--surface));
+    transform: translateY(-1px);
+  }
+
+  .class-button.active {
+    color: var(--gold);
+    border-color: var(--gold);
+    background: color-mix(in srgb, var(--gold) 16%, var(--surface));
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent),
+      0 0 14px color-mix(in srgb, var(--gold) 12%, transparent);
+  }
+
+  .class-button img {
+    display: block;
+    width: 1.65rem;
+    height: 1.65rem;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .class-button svg {
+    width: 1rem;
+    height: 1rem;
+    fill: currentColor;
+  }
+
+  .class-button::after {
+    position: absolute;
+    top: calc(100% + 0.45rem);
+    left: 50%;
+    z-index: 20;
+    padding: 0.22rem 0.42rem;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: #0b0e12;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.4);
+    color: var(--text-bright);
+    content: attr(data-tooltip);
+    font-size: 0.68rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -0.15rem);
+    transition:
+      opacity 0.12s,
+      transform 0.12s;
+  }
+
+  .class-button:hover::after,
+  .class-button:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .class-button:first-child::after {
+    left: 0;
+    transform: translate(0, -0.15rem);
+  }
+
+  .class-button:first-child:hover::after,
+  .class-button:first-child:focus-visible::after {
+    transform: translate(0, 0);
+  }
+
+  .class-button:nth-last-child(-n + 2)::after {
+    right: 0;
+    left: auto;
+    transform: translate(0, -0.15rem);
+  }
+
+  .class-button:nth-last-child(-n + 2):hover::after,
+  .class-button:nth-last-child(-n + 2):focus-visible::after {
+    transform: translate(0, 0);
   }
 
   .ghost {
@@ -608,12 +671,6 @@
     background: var(--surface);
   }
 
-  @media (max-width: 1100px) {
-    .divider {
-      display: none;
-    }
-  }
-
   @media (max-width: 640px) {
     .toolbar {
       position: static;
@@ -627,14 +684,28 @@
       flex: 1;
     }
 
-    .class-filter {
-      flex: 1 1 100%;
-      margin-left: 0;
+    .class-row {
+      flex-direction: column;
+      gap: 0.35rem;
     }
 
-    .class-filter select {
-      flex: 1;
-      max-width: none;
+    .class-label {
+      padding-top: 0;
+    }
+
+    .class-buttons {
+      gap: 0.2rem;
+    }
+
+    .class-button {
+      width: 1.95rem;
+      height: 1.95rem;
+      padding: 0.2rem;
+    }
+
+    .class-separator {
+      height: 1.35rem;
+      margin: 0 0.1rem;
     }
   }
 </style>
